@@ -169,13 +169,9 @@ After `release-info.json` loads, the page updates those links to the versioned Z
 
 The standalone Custom Jobs and Recent Jobs tools are served by the Next.js app under `/cms-smartling`.
 
-Internal server release flow:
+On the internal server, run `bash scripts/deploy-nginx-cms-smartling.sh` from this checkout. The script builds the extension bundles and Next.js app, publishes the download and documentation assets, and starts or reloads only `cms-smartling-connector` and `cms-smartling-web` as `brand`.
 
-1. Run `npm run build:extension`.
-2. Run `npm run web:build`.
-3. Copy `docs/index.html`, `docs/styles.css`, and `docs/assets/smartling_logo.png` to the internal web server.
-4. Copy the generated `docs/downloads` and `docs/templates` folders next to `index.html` on that server.
-5. Restart the PM2 backend and web apps with `pm2 startOrReload ecosystem.config.cjs --update-env`.
+The script assumes the shared virtual host already serves `/cms-smartling/`; it does not install, modify, or reload NGINX. Keep the shared virtual host under server administration. If CMS routing needs to change, limit that change to the CMS locations. After releasing, verify `/cms-smartling/health`, `/cms-smartling/recent-jobs`, and the release download page over HTTPS.
 
 ## Load Chrome or Edge Extension
 

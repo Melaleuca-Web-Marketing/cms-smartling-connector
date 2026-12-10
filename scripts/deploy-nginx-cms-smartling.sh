@@ -6,13 +6,8 @@ REPO_DIR=$(cd -- "${SCRIPT_DIR}/.." && pwd)
 
 DOCS_SRC_DIR="${REPO_DIR}/docs"
 DOCS_DST_DIR="/usr/share/nginx/cms-smartling-docs"
-DIST_DIR="${REPO_DIR}/dist"
 DOWNLOADS_SRC_DIR="${DOCS_SRC_DIR}/downloads"
-NGINX_CONF_SRC="${SCRIPT_DIR}/newrequestform.conf"
-NGINX_CONF_DST="/etc/nginx/conf.d/newrequestform.conf"
 RELEASE_INFO_SRC="${DOCS_SRC_DIR}/release-info.json"
-OPTIMIZELY_TRAINING_DIR="${OPTIMIZELY_TRAINING_DIR:-/home/brand/apps/OptimizelyTraining}"
-OPTIMIZELY_TRAINING_PORT="${OPTIMIZELY_TRAINING_PORT:-17820}"
 
 if [[ ${EUID} -ne 0 ]]; then
   exec sudo -- "$0" "$@"
@@ -26,22 +21,19 @@ require_file() {
   fi
 }
 
-require_command() {
-  local command_name=$1
-  if ! command -v "${command_name}" >/dev/null 2>&1; then
-    printf 'Missing required command: %s\n' "${command_name}" >&2
-    exit 1
-  fi
+run_as_brand() {
+  su --login --shell /bin/bash --command 'cd -- "$1" || exit; shift; exec "$@"' \
+    -- brand bash "${REPO_DIR}" "$@"
 }
 
 build_extensions() {
   printf 'Building extension bundles...\n'
-  su - brand -c "cd '${REPO_DIR}' && npm run build:extension"
+  run_as_brand npm run build:extension
 }
 
 build_web() {
-  printf 'Building Next standalone app...\n'
-  su - brand -c "cd '${REPO_DIR}' && npm run web:build"
+  printf 'Building Next.js app...\n'
+  run_as_brand npm run web:build
 }
 
 deploy_docs() {
@@ -61,34 +53,28 @@ deploy_docs() {
   find "${DOWNLOADS_SRC_DIR}" -maxdepth 1 -type f -name 'cms-smartling-connector-*.zip' -exec install -m 0644 {} "${DOCS_DST_DIR}/downloads/" \;
 }
 
-deploy_nginx_config() {
-  printf 'Installing Nginx config...\n'
-  install -m 0644 "${NGINX_CONF_SRC}" "${NGINX_CONF_DST}"
-  nginx -t
-  systemctl reload nginx
-}
-
 restart_services() {
-  printf 'Restarting PM2 services...\n'
-  su - brand -c "cd '${REPO_DIR}' && OPTIMIZELY_TRAINING_DIR='${OPTIMIZELY_TRAINING_DIR}' OPTIMIZELY_TRAINING_PORT='${OPTIMIZELY_TRAINING_PORT}' pm2 startOrReload ecosystem.config.cjs --update-env"
+  printf 'Reloading CMS Smartling PM2 services...\n'
+  run_as_brand pm2 startOrReload ecosystem.config.cjs --only cms-smartling-connector --update-env
+  run_as_brand pm2 startOrReload ecosystem.config.cjs --only cms-smartling-web --update-env
 }
-
-printf 'Optimizely Training expected at %s and will run on 127.0.0.1:%s.\n' "${OPTIMIZELY_TRAINING_DIR}" "${OPTIMIZELY_TRAINING_PORT}"
 
 require_file "${DOCS_SRC_DIR}/index.html"
 require_file "${DOCS_SRC_DIR}/styles.css"
 require_file "${DOCS_SRC_DIR}/assets/smartling_logo.png"
-require_file "${NGINX_CONF_SRC}"
-require_file "${OPTIMIZELY_TRAINING_DIR}/training-server.js"
-require_file "${OPTIMIZELY_TRAINING_DIR}/training-site/index.html"
-require_command zip
-require_command npm
-require_command pm2
+require_file "${REPO_DIR}/ecosystem.config.cjs"
+run_as_brand bash -c '
+  for required in zip npm pm2; do
+    if ! command -v "$required" >/dev/null 2>&1; then
+      printf "Missing required command for brand: %s\n" "$required" >&2
+      exit 1
+    fi
+  done
+'
 
 build_extensions
 build_web
 deploy_docs
-deploy_nginx_config
 restart_services
 
-printf 'CMS Smartling docs and Nginx config deployed successfully.\n'
+printf 'CMS Smartling assets deployed and services reloaded. Shared NGINX configuration was not changed.\n'
