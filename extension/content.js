@@ -808,6 +808,7 @@ function confirmSubmissionDetails({ context, fields, jobName, jobDueDate, author
     const modal = document.createElement("div");
     modal.id = "cms-smartling-confirmation";
     modal.className = "cms-smartling-confirmation";
+    modal.dataset.theme = panelTheme;
     modal.innerHTML = `
       <div class="cms-smartling-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="cms-smartling-confirm-title">
         <h2 id="cms-smartling-confirm-title">Confirm submission details</h2>

@@ -310,8 +310,54 @@
   box-shadow: var(--sl-shadow);
 }
 
+#cms-smartling-confirmation[data-theme="dark"] {
+  --sl-bg: #121821;
+  --sl-surface: #182232;
+  --sl-text: #edf4fb;
+  --sl-muted: #aab7c6;
+  --sl-border: #2c3a4d;
+  --sl-brand: #43a7ff;
+  --sl-brand-hover: #73bdff;
+  --sl-brand-soft: #15304a;
+  --sl-shadow: 0 20px 60px rgba(0, 0, 0, 0.46);
+}
+
+#cms-smartling-confirmation { --sl-brand-hover: #0566b8; --sl-brand-soft: #eaf5ff; }
+
+#cms-smartling-confirmation,
+#cms-smartling-confirmation * { box-sizing: border-box; letter-spacing: 0; }
+
+/* Set colors explicitly so page-level dark mode extensions can't leave light text on a light card. */
+#cms-smartling-confirmation { color-scheme: light; }
+#cms-smartling-confirmation[data-theme="dark"] { color-scheme: dark; }
+#cms-smartling-confirmation h2,
+#cms-smartling-confirmation strong,
+#cms-smartling-confirmation pre { color: var(--sl-text); }
 #cms-smartling-confirmation h2 { margin: 0; font-size: 17px; }
 #cms-smartling-confirmation .cms-smartling-confirm-meta { color: var(--sl-muted); line-height: 1.55; }
+#cms-smartling-confirmation .cms-smartling-confirm-meta strong { color: var(--sl-text); }
+
+#cms-smartling-confirmation .cms-smartling-primary,
+#cms-smartling-confirmation .cms-smartling-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border: 1px solid var(--sl-brand);
+  border-radius: 8px;
+  padding: 8px 13px;
+  background: var(--sl-brand);
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+  line-height: 1.2;
+  text-align: center;
+}
+#cms-smartling-confirmation[data-theme="dark"] .cms-smartling-primary { color: #0b1220; }
+#cms-smartling-confirmation .cms-smartling-secondary { background: var(--sl-bg); color: var(--sl-brand); }
+#cms-smartling-confirmation .cms-smartling-primary:hover { border-color: var(--sl-brand-hover); background: var(--sl-brand-hover); }
+#cms-smartling-confirmation .cms-smartling-secondary:hover { background: var(--sl-brand-soft); }
 #cms-smartling-confirmation .cms-smartling-confirm-warning { border: 1px solid #f59e0b; border-radius: 8px; padding: 9px; background: #fffbeb; color: #92400e; font-weight: 700; }
 #cms-smartling-confirmation .cms-smartling-confirm-fields,
 #cms-smartling-panel .cms-smartling-request-detail-list { display: grid; gap: 8px; }
