@@ -293,6 +293,11 @@ li + li {
   font-size: 12px;
 }
 
+a.change-commit {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 code {
   border: 1px solid var(--border);
   border-radius: 6px;

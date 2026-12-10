@@ -104,7 +104,7 @@
       <section class="card changelog-card">
         <div class="section-heading">
           <h3>Recent Changes</h3>
-          <p>Latest extension updates published to this download page.</p>
+          <p>Recent commits included in the extension build offered on this page.</p>
         </div>
         <ol class="change-list" id="changeList">
           <li class="change-item muted">Loading recent changes...</li>
@@ -116,6 +116,7 @@
       const changeList = document.getElementById("changeList");
       const downloadChromium = document.getElementById("downloadChromium");
       const downloadFirefox = document.getElementById("downloadFirefox");
+      const commitBaseUrl = "https://github.com/Melaleuca-Web-Marketing/cms-smartling-connector/commit/";
 
       fetch("release-info.json", { cache: "no-store" })
         .then((response) => {
@@ -128,7 +129,7 @@
         .then((releaseInfo) => {
           renderReleaseSummary(releaseInfo);
           renderDownloadLinks(releaseInfo);
-          renderChangeList(releaseInfo.changes || []);
+          renderChangeList(Array.isArray(releaseInfo.changes) ? releaseInfo.changes : []);
         })
         .catch((error) => {
           releaseSummary.innerHTML = `
@@ -219,13 +220,22 @@
               <li class="change-item">
                 <div class="change-line">
                   <span class="change-summary">${escapeHtml(change.summary)}</span>
-                  <span class="change-commit">${escapeHtml(change.shortCommit)}</span>
+                  ${renderCommitReference(change)}
                 </div>
                 <div class="change-date">${escapeHtml(formatDate(change.date))}</div>
               </li>
             `
           )
           .join("");
+      }
+
+      function renderCommitReference(change) {
+        const commit = String(change.commit || "");
+        const label = escapeHtml(change.shortCommit || commit.slice(0, 7));
+        if (!/^[a-f0-9]{40}$/i.test(commit)) {
+          return label ? `<span class="change-commit">${label}</span>` : "";
+        }
+        return `<a class="change-commit" href="${commitBaseUrl}${commit}" aria-label="View commit ${label} on GitHub">${label}</a>`;
       }
 
       function formatDate(value) {
