@@ -116,7 +116,6 @@
       const changeList = document.getElementById("changeList");
       const downloadChromium = document.getElementById("downloadChromium");
       const downloadFirefox = document.getElementById("downloadFirefox");
-      const commitBaseUrl = "https://github.com/Melaleuca-Web-Marketing/cms-smartling-connector/commit/";
 
       fetch("release-info.json", { cache: "no-store" })
         .then((response) => {
@@ -220,22 +219,13 @@
               <li class="change-item">
                 <div class="change-line">
                   <span class="change-summary">${escapeHtml(change.summary)}</span>
-                  ${renderCommitReference(change)}
+                  <span class="change-commit">${escapeHtml(change.shortCommit || String(change.commit || "").slice(0, 7))}</span>
                 </div>
                 <div class="change-date">${escapeHtml(formatDate(change.date))}</div>
               </li>
             `
           )
           .join("");
-      }
-
-      function renderCommitReference(change) {
-        const commit = String(change.commit || "");
-        const label = escapeHtml(change.shortCommit || commit.slice(0, 7));
-        if (!/^[a-f0-9]{40}$/i.test(commit)) {
-          return label ? `<span class="change-commit">${label}</span>` : "";
-        }
-        return `<a class="change-commit" href="${commitBaseUrl}${commit}" aria-label="View commit ${label} on GitHub">${label}</a>`;
       }
 
       function formatDate(value) {

@@ -166,7 +166,7 @@ downloads/cms-smartling-connector-firefox.zip
 ```
 
 After `release-info.json` loads, the page updates those links to the versioned ZIP filenames for the current release.
-The Recent Changes section lists the six most recent commits recorded when the ZIPs are built, with links to their GitHub commit pages. It describes the published build rather than tracking newer commits on the remote branch.
+The Recent Changes section lists the summaries, dates, and short hashes of the six most recent commits recorded when the ZIPs are built. It describes the published build rather than tracking newer commits on the remote branch.
 
 The standalone Custom Jobs and Recent Jobs tools are served by the Next.js app under `/cms-smartling`.
 
